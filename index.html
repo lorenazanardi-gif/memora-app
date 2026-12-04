@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>MEMORA - Suas lembranças organizadas</title>
   <link rel="stylesheet" href="style.css">
-  <script src="https://jsdelivr.net"></script>
 </head>
 <body>
   <div class="app-container">
@@ -49,17 +48,32 @@
       </section>
 
       <section id="tela-perfil" class="tela">
-        <div class="perfil-card">
-          <div class="avatar">M</div>
-          <div>
-            <h3>Equipe MEMORA</h3>
-            <p>Nauany, Lorena, Izabelly e Gabrielly</p>
-          </div>
+        <div id="perfil-deslogado">
+          <h2>Entrar ou Cadastrar</h2>
+          <form onsubmit="autenticarUsuario(event)">
+            <label>Seu E-mail</label>
+            <input type="email" id="auth-email" required placeholder="exemplo@email.com">
+            <label>Sua Senha (mínimo 6 caracteres)</label>
+            <input type="password" id="auth-senha" required minlength="6" placeholder="******">
+            <button type="submit" onclick="modoAuth='login'" class="btn-principal">Entrar na Conta</button>
+            <button type="submit" onclick="modoAuth='cadastro'" class="btn-secundario">Criar Nova Conta</button>
+          </form>
         </div>
-        <div class="config-lista">
-          <div class="config-item"><span>Lembretes de datas</span><span class="status-ok">Ativo</span></div>
-          <div class="config-item"><span>Organização por IA</span><span class="status-ok">Ativo</span></div>
-          <div class="config-item"><span>Banco Supabase</span><span class="status-ok">Conectado</span></div>
+
+        <div id="perfil-logado" style="display:none;">
+          <div class="perfil-card">
+            <div class="avatar" id="avatar-letra">U</div>
+            <div>
+              <h3 id="usuario-email">Usuário</h3>
+              <p>Conta conectada ao MEMORA</p>
+            </div>
+          </div>
+          <div class="config-lista">
+            <div class="config-item"><span>Lembretes de datas</span><span class="status-ok">Ativo</span></div>
+            <div class="config-item"><span>Organização por IA</span><span class="status-ok">Ativo</span></div>
+            <div class="config-item"><span>Banco Supabase</span><span class="status-ok">Conectado</span></div>
+          </div>
+          <button onclick="sairConta()" class="btn-sair">Sair da Conta</button>
         </div>
       </section>
     </main>
