@@ -1,11 +1,7 @@
 const SUPABASE_URL = "https://vfivphyktunheisozlbb.supabase.co";
 const SUPABASE_KEY = "sb_publishable_0hBOyWvQBuxD5Qf04LD1iQ_d-MyQ1GL";
 
-const headersAPI = {
-  "apikey": SUPABASE_KEY,
-  "Authorization": "Bearer " + SUPABASE_KEY,
-  "Content-Type": "application/json"
-};
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 let modoAuth = "login";
 let lembrancas = [
@@ -14,14 +10,15 @@ let lembrancas = [
 ];
 
 async function carregarDoSupabase() {
-  try {
-    const res = await fetch(`${SUPABASE_URL}/rest/v1/lembrancas?select=*&order=id.desc`, { headers: headersAPI });
-    const dados = await res.json();
-    if (Array.isArray(dados) && dados.length > 0) {
-      lembrancas = dados;
-      renderizarLembrancas();
-    }
-  } catch (e) { console.error(e); }
+  const { data, error } = await supabaseClient
+    .from("lembrancas")
+    .select("*")
+    .order("id", { ascending: false });
+
+  if (!error && data && data.length > 0) {
+    lembrancas = data;
+    renderizarLembrancas();
+  }
 }
 
 function mudarTela(nomeTela) {
@@ -72,18 +69,14 @@ async function salvarLembranca(event) {
     descricao: document.getElementById("input-descricao").value
   };
 
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/lembrancas`, {
-    method: "POST",
-    headers: headersAPI,
-    body: JSON.stringify(nova)
-  });
+  const { error } = await supabaseClient.from("lembrancas").insert([nova]);
 
-  if (res.ok) {
+  if (!error) {
     document.getElementById("form-lembranca").reset();
     await carregarDoSupabase();
     mudarTela("inicio");
   } else {
-    alert("Erro ao salvar no banco de dados.");
+    alert("Erro ao salvar: " + error.message);
   }
   btn.innerText = "Salvar Lembrança";
   btn.disabled = false;
@@ -91,23 +84,22 @@ async function salvarLembranca(event) {
 
 async function autenticarUsuario(event) {
   event.preventDefault();
-  const email = document.getElementById("auth-email").value;
+  const email = document.getElementById("auth-email").value.trim();
   const password = document.getElementById("auth-senha").value;
-  const rota = modoAuth === "cadastro" ? "signup" : "token?grant_type=password";
 
-  const res = await fetch(`${SUPABASE_URL}/auth/v1/${rota}`, {
-    method: "POST",
-    headers: headersAPI,
-    body: JSON.stringify({ email, password })
-  });
-  const dados = await res.json();
+  let resultado;
+  if (modoAuth === "cadastro") {
+    resultado = await supabaseClient.auth.signUp({ email, password });
+  } else {
+    resultado = await supabaseClient.auth.signInWithPassword({ email, password });
+  }
 
-  if (res.ok) {
+  if (resultado.error) {
+    alert("Erro: " + resultado.error.message);
+  } else {
     localStorage.setItem("memora_user", email);
     atualizarTelaPerfil();
-    alert(modoAuth === "cadastro" ? "Conta criada com sucesso!" : "Login realizado!");
-  } else {
-    alert("Aviso: " + (dados.msg || dados.error_description || "Verifique e-mail e senha."));
+    alert(modoAuth === "cadastro" ? "Conta criada e conectada com sucesso!" : "Login realizado com sucesso!");
   }
 }
 
@@ -121,7 +113,8 @@ function atualizarTelaPerfil() {
   }
 }
 
-function sairConta() {
+async function sairConta() {
+  await supabaseClient.auth.signOut();
   localStorage.removeItem("memora_user");
   atualizarTelaPerfil();
 }
