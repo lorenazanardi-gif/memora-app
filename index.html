@@ -2,52 +2,65 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#121216">
+  <meta name="apple-mobile-web-app-capable" content="yes">
   <title>MEMORA - Suas lembranças organizadas</title>
   <link rel="stylesheet" href="style.css">
-  <script src="https://jsdelivr.net"></script>
 </head>
 <body>
   <div class="app-container">
     <header>
       <div>
         <h1>MEMORA</h1>
-        <p>Suas lembranças organizadas</p>
+        <p id="subtitulo-header">Suas lembranças organizadas</p>
       </div>
       <span class="badge-ia">✨ IA Ativa</span>
     </header>
 
     <main>
+      <!-- TELA 1: INÍCIO -->
       <section id="tela-inicio" class="tela ativa">
         <h2>Linha do Tempo</h2>
         <div id="lista-lembrancas" class="lista-cards"></div>
       </section>
 
+      <!-- TELA 2: PESQUISA -->
       <section id="tela-pesquisa" class="tela">
         <h2>Pesquisar Lembranças</h2>
         <input type="text" id="campo-busca" placeholder="Ex: Quando apresentamos o projeto?" onkeyup="filtrarLembrancas()">
         <div id="resultados-busca" class="lista-cards"></div>
       </section>
 
+      <!-- TELA 3: ADICIONAR COM FOTO E ÁUDIO -->
       <section id="tela-adicionar" class="tela">
         <h2>Nova Lembrança</h2>
         <form id="form-lembranca" onsubmit="salvarLembranca(event)">
           <label>Título do momento</label>
           <input type="text" id="input-titulo" required placeholder="Ex: Apresentação na escola">
+
           <label>Data do acontecimento</label>
           <input type="date" id="input-data" required>
+
           <label>Tipo de registro</label>
           <select id="input-tipo">
             <option value="📝 Texto">📝 Texto</option>
             <option value="📸 Foto">📸 Foto</option>
             <option value="🎙️ Áudio">🎙️ Áudio</option>
           </select>
+
+          <label>Anexar Foto (Câmera ou Galeria)</label>
+          <input type="file" id="input-foto" accept="image/*" onchange="prepararFoto(event)">
+          <img id="preview-foto" style="display:none; width:100%; border-radius:12px; margin-top:4px; max-height:200px; object-fit:cover;">
+
           <label>O que aconteceu?</label>
           <textarea id="input-descricao" rows="3" placeholder="Descreva os detalhes..."></textarea>
+
           <button type="submit" id="btn-salvar" class="btn-principal">Salvar Lembrança</button>
         </form>
       </section>
 
+      <!-- TELA 4: PERFIL (CADASTRO E LOGIN) -->
       <section id="tela-perfil" class="tela">
         <div id="perfil-deslogado">
           <h2>Entrar ou Cadastrar</h2>

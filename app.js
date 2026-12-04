@@ -1,24 +1,28 @@
-const SUPABASE_URL = "https://vfivphyktunheisozlbb.supabase.co";
+const SUPABASE_URL = "https://supabase.co";
 const SUPABASE_KEY = "sb_publishable_0hBOyWvQBuxD5Qf04LD1iQ_d-MyQ1GL";
 
-const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const headersAPI = {
+  "apikey": SUPABASE_KEY,
+  "Content-Type": "application/json",
+  "Prefer": "return=representation"
+};
 
 let modoAuth = "login";
+let fotoBase64 = null;
 let lembrancas = [
   { titulo: "Apresentação do Projeto MEMORA", data: "2026-12-03", tipo: "📸 Foto", descricao: "Apresentamos nosso aplicativo de inovação na escola!" },
   { titulo: "Ideia inicial do aplicativo", data: "2026-11-20", tipo: "🎙️ Áudio", descricao: "Reunião da equipe para definir as funções de pesquisa por IA." }
 ];
 
 async function carregarDoSupabase() {
-  const { data, error } = await supabaseClient
-    .from("lembrancas")
-    .select("*")
-    .order("id", { ascending: false });
-
-  if (!error && data && data.length > 0) {
-    lembrancas = data;
-    renderizarLembrancas();
-  }
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/lembrancas?select=*&order=id.desc`, { headers: headersAPI });
+    const dados = await res.json();
+    if (Array.isArray(dados) && dados.length > 0) {
+      lembrancas = dados;
+      renderizarLembrancas();
+    }
+  } catch (e) { console.error(e); }
 }
 
 function mudarTela(nomeTela) {
@@ -30,14 +34,20 @@ function mudarTela(nomeTela) {
   if (nomeTela === "pesquisa") filtrarLembrancas();
 }
 
-function renderizarLembrancas() {
-  document.getElementById("lista-lembrancas").innerHTML = lembrancas.map(item => `
+function criarHTMLCard(item) {
+  const imgTag = item.imagem ? `<img src="${item.imagem}" alt="Lembrança">` : "";
+  return `
     <div class="card">
       <div class="card-topo"><span>📅 ${item.data}</span><span>${item.tipo}</span></div>
       <h3>${item.titulo}</h3>
       <p>${item.descricao || ""}</p>
+      ${imgTag}
     </div>
-  `).join("");
+  `;
+}
+
+function renderizarLembrancas() {
+  document.getElementById("lista-lembrancas").innerHTML = lembrancas.map(criarHTMLCard).join("");
 }
 
 function filtrarLembrancas() {
@@ -47,13 +57,30 @@ function filtrarLembrancas() {
     (item.descricao || "").toLowerCase().includes(termo) ||
     (item.data || "").includes(termo)
   );
-  document.getElementById("resultados-busca").innerHTML = filtradas.map(item => `
-    <div class="card">
-      <div class="card-topo"><span>📅 ${item.data}</span><span>${item.tipo}</span></div>
-      <h3>${item.titulo}</h3>
-      <p>${item.descricao || ""}</p>
-    </div>
-  `).join("");
+  document.getElementById("resultados-busca").innerHTML = filtradas.map(criarHTMLCard).join("");
+}
+
+function prepararFoto(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const img = new Image();
+    img.onload = function() {
+      const canvas = document.createElement("canvas");
+      const max = 600;
+      const scale = Math.min(max / img.width, max / img.height, 1);
+      canvas.width = img.width * scale;
+      canvas.height = img.height * scale;
+      canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+      fotoBase64 = canvas.toDataURL("image/jpeg", 0.7);
+      const preview = document.getElementById("preview-foto");
+      preview.src = fotoBase64;
+      preview.style.display = "block";
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
 }
 
 async function salvarLembranca(event) {
@@ -65,18 +92,25 @@ async function salvarLembranca(event) {
   const nova = {
     titulo: document.getElementById("input-titulo").value,
     data: document.getElementById("input-data").value,
-    tipo: document.getElementById("input-tipo").value,
-    descricao: document.getElementById("input-descricao").value
+    tipo: fotoBase64 ? "📸 Foto" : document.getElementById("input-tipo").value,
+    descricao: document.getElementById("input-descricao").value,
+    imagem: fotoBase64
   };
 
-  const { error } = await supabaseClient.from("lembrancas").insert([nova]);
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/lembrancas`, {
+    method: "POST",
+    headers: headersAPI,
+    body: JSON.stringify(nova)
+  });
 
-  if (!error) {
+  if (res.ok) {
     document.getElementById("form-lembranca").reset();
+    document.getElementById("preview-foto").style.display = "none";
+    fotoBase64 = null;
     await carregarDoSupabase();
     mudarTela("inicio");
   } else {
-    alert("Erro ao salvar: " + error.message);
+    alert("Erro ao salvar no Supabase.");
   }
   btn.innerText = "Salvar Lembrança";
   btn.disabled = false;
@@ -84,22 +118,34 @@ async function salvarLembranca(event) {
 
 async function autenticarUsuario(event) {
   event.preventDefault();
-  const email = document.getElementById("auth-email").value.trim();
-  const password = document.getElementById("auth-senha").value;
+  const email = document.getElementById("auth-email").value.trim().toLowerCase();
+  const senha = document.getElementById("auth-senha").value;
 
-  let resultado;
   if (modoAuth === "cadastro") {
-    resultado = await supabaseClient.auth.signUp({ email, password });
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/usuarios`, {
+      method: "POST",
+      headers: headersAPI,
+      body: JSON.stringify({ email, senha })
+    });
+    if (res.ok) {
+      localStorage.setItem("memora_user", email);
+      atualizarTelaPerfil();
+      alert("Conta criada e salva no banco com sucesso!");
+    } else {
+      alert("Esse e-mail já possui cadastro! Clique em 'Entrar na Conta'.");
+    }
   } else {
-    resultado = await supabaseClient.auth.signInWithPassword({ email, password });
-  }
-
-  if (resultado.error) {
-    alert("Erro: " + resultado.error.message);
-  } else {
-    localStorage.setItem("memora_user", email);
-    atualizarTelaPerfil();
-    alert(modoAuth === "cadastro" ? "Conta criada e conectada com sucesso!" : "Login realizado com sucesso!");
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/usuarios?email=eq.${encodeURIComponent(email)}&senha=eq.${encodeURIComponent(senha)}`, {
+      headers: headersAPI
+    });
+    const dados = await res.json();
+    if (Array.isArray(dados) && dados.length > 0) {
+      localStorage.setItem("memora_user", email);
+      atualizarTelaPerfil();
+      alert("Login realizado com sucesso!");
+    } else {
+      alert("E-mail ou senha incorretos.");
+    }
   }
 }
 
@@ -113,8 +159,7 @@ function atualizarTelaPerfil() {
   }
 }
 
-async function sairConta() {
-  await supabaseClient.auth.signOut();
+function sairConta() {
   localStorage.removeItem("memora_user");
   atualizarTelaPerfil();
 }
