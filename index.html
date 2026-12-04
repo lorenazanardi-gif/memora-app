@@ -9,7 +9,6 @@
 </head>
 <body>
   <div class="app-container">
-    <!-- Cabeçalho -->
     <header>
       <div>
         <h1>MEMORA</h1>
@@ -18,46 +17,37 @@
       <span class="badge-ia">✨ IA Ativa</span>
     </header>
 
-    <!-- Conteúdo Principal -->
     <main>
-      <!-- TELA 1: INÍCIO (Linha do Tempo) -->
       <section id="tela-inicio" class="tela ativa">
         <h2>Linha do Tempo</h2>
         <div id="lista-lembrancas" class="lista-cards"></div>
       </section>
 
-      <!-- TELA 2: PESQUISA INTELIGENTE -->
       <section id="tela-pesquisa" class="tela">
         <h2>Pesquisar Lembranças</h2>
         <input type="text" id="campo-busca" placeholder="Ex: Quando apresentamos o projeto?" onkeyup="filtrarLembrancas()">
         <div id="resultados-busca" class="lista-cards"></div>
       </section>
 
-      <!-- TELA 3: ADICIONAR LEMBRANÇA -->
       <section id="tela-adicionar" class="tela">
         <h2>Nova Lembrança</h2>
         <form id="form-lembranca" onsubmit="salvarLembranca(event)">
           <label>Título do momento</label>
           <input type="text" id="input-titulo" required placeholder="Ex: Apresentação na escola">
-
           <label>Data do acontecimento</label>
           <input type="date" id="input-data" required>
-
           <label>Tipo de registro</label>
           <select id="input-tipo">
             <option value="📝 Texto">📝 Texto</option>
             <option value="📸 Foto">📸 Foto</option>
             <option value="🎙️ Áudio">🎙️ Áudio</option>
           </select>
-
           <label>O que aconteceu?</label>
-          <textarea id="input-descricao" rows="3" placeholder="Descreva os detalhes para a IA organizar..."></textarea>
-
+          <textarea id="input-descricao" rows="3" placeholder="Descreva os detalhes..."></textarea>
           <button type="submit" id="btn-salvar" class="btn-principal">Salvar Lembrança</button>
         </form>
       </section>
 
-      <!-- TELA 4: PERFIL -->
       <section id="tela-perfil" class="tela">
         <div class="perfil-card">
           <div class="avatar">M</div>
@@ -69,12 +59,11 @@
         <div class="config-lista">
           <div class="config-item"><span>Lembretes de datas</span><span class="status-ok">Ativo</span></div>
           <div class="config-item"><span>Organização por IA</span><span class="status-ok">Ativo</span></div>
-          <div class="config-item"><span>Banco Supabase</span><span id="status-supabase" class="status-ok">Conectado</span></div>
+          <div class="config-item"><span>Banco Supabase</span><span class="status-ok">Conectado</span></div>
         </div>
       </section>
     </main>
 
-    <!-- Menu Inferior de Celular -->
     <nav class="bottom-nav">
       <button onclick="mudarTela('inicio')" id="btn-inicio" class="ativo">🏠<span>Início</span></button>
       <button onclick="mudarTela('pesquisa')" id="btn-pesquisa">🔍<span>Pesquisar</span></button>
@@ -82,7 +71,6 @@
       <button onclick="mudarTela('perfil')" id="btn-perfil">👤<span>Perfil</span></button>
     </nav>
   </div>
-
   <script src="app.js"></script>
 </body>
 </html>
