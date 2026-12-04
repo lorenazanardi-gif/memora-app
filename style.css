@@ -1,0 +1,213 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+}
+
+body {
+  background-color: #09090b;
+  color: #ffffff;
+  display: flex;
+  justify-content: center;
+}
+
+.app-container {
+  width: 100%;
+  max-width: 430px;
+  min-height: 100vh;
+  background-color: #121216;
+  border-left: 1px solid #27272a;
+  border-right: 1px solid #27272a;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+header {
+  padding: 20px;
+  border-bottom: 1px solid #27272a;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #121216;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+header h1 {
+  color: #a855f7;
+  font-size: 1.4rem;
+  letter-spacing: 2px;
+}
+
+header p {
+  color: #a1a1aa;
+  font-size: 0.75rem;
+}
+
+.badge-ia {
+  background: rgba(168, 85, 247, 0.15);
+  color: #c084fc;
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  border: 1px solid rgba(168, 85, 247, 0.3);
+}
+
+main {
+  flex: 1;
+  padding: 20px;
+  padding-bottom: 90px;
+}
+
+.tela {
+  display: none;
+}
+
+.tela.ativa {
+  display: block;
+}
+
+h2 {
+  font-size: 1.1rem;
+  margin-bottom: 16px;
+}
+
+.lista-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.card {
+  background: #1e1e24;
+  border: 1px solid #2e2e36;
+  padding: 16px;
+  border-radius: 16px;
+}
+
+.card-topo {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  color: #c084fc;
+  margin-bottom: 6px;
+}
+
+.card h3 {
+  font-size: 1rem;
+  margin-bottom: 4px;
+}
+
+.card p {
+  font-size: 0.85rem;
+  color: #d4d4d8;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+label {
+  font-size: 0.8rem;
+  color: #a1a1aa;
+}
+
+input, select, textarea {
+  width: 100%;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid #3f3f46;
+  background: #1e1e24;
+  color: white;
+  font-size: 0.9rem;
+}
+
+.btn-principal {
+  margin-top: 8px;
+  padding: 14px;
+  border-radius: 12px;
+  border: none;
+  background: #9333ea;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.perfil-card {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  background: #1e1e24;
+  padding: 16px;
+  border-radius: 16px;
+  margin-bottom: 16px;
+}
+
+.avatar {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: #9333ea;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+  font-weight: bold;
+}
+
+.config-lista {
+  background: #1e1e24;
+  border-radius: 16px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.config-item {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.9rem;
+}
+
+.status-ok {
+  color: #34d399;
+}
+
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  width: 100%;
+  max-width: 430px;
+  background: #18181b;
+  border-top: 1px solid #27272a;
+  display: flex;
+  justify-content: space-around;
+  padding: 10px 0;
+}
+
+.bottom-nav button {
+  background: none;
+  border: none;
+  color: #71717a;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+
+.bottom-nav button span {
+  font-size: 0.7rem;
+}
+
+.bottom-nav button.ativo {
+  color: #a855f7;
+}
