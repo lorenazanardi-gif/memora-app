@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>MEMORA - Suas lembranças organizadas</title>
   <link rel="stylesheet" href="style.css">
-  <!-- Conexão direta com o Supabase sem precisar de Node.js -->
   <script src="https://jsdelivr.net"></script>
 </head>
 <body>
@@ -46,15 +45,15 @@
 
           <label>Tipo de registro</label>
           <select id="input-tipo">
-            <option value="Texto">📝 Texto</option>
-            <option value="Foto">📸 Foto</option>
-            <option value="Áudio">🎙️ Áudio</option>
+            <option value="📝 Texto">📝 Texto</option>
+            <option value="📸 Foto">📸 Foto</option>
+            <option value="🎙️ Áudio">🎙️ Áudio</option>
           </select>
 
           <label>O que aconteceu?</label>
           <textarea id="input-descricao" rows="3" placeholder="Descreva os detalhes para a IA organizar..."></textarea>
 
-          <button type="submit" class="btn-principal">Salvar Lembrança</button>
+          <button type="submit" id="btn-salvar" class="btn-principal">Salvar Lembrança</button>
         </form>
       </section>
 
@@ -70,7 +69,7 @@
         <div class="config-lista">
           <div class="config-item"><span>Lembretes de datas</span><span class="status-ok">Ativo</span></div>
           <div class="config-item"><span>Organização por IA</span><span class="status-ok">Ativo</span></div>
-          <div class="config-item"><span>Banco Supabase</span><span id="status-supabase" class="status-ok">Pronto</span></div>
+          <div class="config-item"><span>Banco Supabase</span><span id="status-supabase" class="status-ok">Conectado</span></div>
         </div>
       </section>
     </main>
@@ -87,4 +86,3 @@
   <script src="app.js"></script>
 </body>
 </html>
-

@@ -59,7 +59,7 @@ header p {
 main {
   flex: 1;
   padding: 20px;
-  padding-bottom: 90px;
+  padding-bottom: 100px;
 }
 
 .tela {
@@ -139,6 +139,10 @@ input, select, textarea {
   cursor: pointer;
 }
 
+.btn-principal:hover {
+  background: #a855f7;
+}
+
 .perfil-card {
   display: flex;
   align-items: center;
@@ -189,7 +193,8 @@ input, select, textarea {
   border-top: 1px solid #27272a;
   display: flex;
   justify-content: space-around;
-  padding: 10px 0;
+  padding: 12px 0;
+  z-index: 20;
 }
 
 .bottom-nav button {
@@ -200,12 +205,12 @@ input, select, textarea {
   flex-direction: column;
   align-items: center;
   gap: 4px;
-  font-size: 1.1rem;
+  font-size: 1.2rem;
   cursor: pointer;
 }
 
 .bottom-nav button span {
-  font-size: 0.7rem;
+  font-size: 0.72rem;
 }
 
 .bottom-nav button.ativo {

@@ -1,29 +1,42 @@
 const SUPABASE_URL = "https://vfivphyktunheisozlbb.supabase.co";
 const SUPABASE_KEY = "sb_publishable_0hBOyWvQBuxD5Qf04LD1iQ_d-MyQ1GL";
 
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-let supabaseClient = null;
-if (SUPABASE_URL.startsWith("http")) {
-  supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-}
-
-// Dados iniciais de exemplo para funcionar imediatamente
-let lembrancas = JSON.parse(localStorage.getItem("memora_dados")) || [
+// Dados iniciais caso o banco ainda esteja vazio
+const exemplosIniciais = [
   {
-    id: 1,
     titulo: "Apresentação do Projeto MEMORA",
     data: "2026-12-03",
     tipo: "📸 Foto",
     descricao: "Apresentamos nosso aplicativo de inovação na escola!"
   },
   {
-    id: 2,
     titulo: "Ideia inicial do aplicativo",
     data: "2026-11-20",
     tipo: "🎙️ Áudio",
     descricao: "Reunião da equipe para definir as funções de pesquisa por IA."
   }
 ];
+
+let lembrancas = [...exemplosIniciais];
+
+// Buscar lembranças salvas no Supabase ao abrir o app
+async function carregarDoSupabase() {
+  try {
+    const { data, error } = await supabaseClient
+      .from("lembrancas")
+      .select("*")
+      .order("id", { ascending: false });
+
+    if (!error && data && data.length > 0) {
+      lembrancas = data;
+    }
+  } catch (err) {
+    console.error("Erro ao carregar:", err);
+  }
+  renderizarLembrancas();
+}
 
 // Trocar entre as 4 telas
 function mudarTela(nomeTela) {
@@ -50,7 +63,7 @@ function renderizarLembrancas() {
           <span>${item.tipo}</span>
         </div>
         <h3>${item.titulo}</h3>
-        <p>${item.descricao}</p>
+        <p>${item.descricao || ""}</p>
       </div>
     `;
   });
@@ -63,9 +76,9 @@ function filtrarLembrancas() {
   container.innerHTML = "";
 
   const filtradas = lembrancas.filter(item =>
-    item.titulo.toLowerCase().includes(termo) ||
-    item.descricao.toLowerCase().includes(termo) ||
-    item.data.includes(termo)
+    (item.titulo && item.titulo.toLowerCase().includes(termo)) ||
+    (item.descricao && item.descricao.toLowerCase().includes(termo)) ||
+    (item.data && item.data.includes(termo))
   );
 
   filtradas.forEach(item => {
@@ -76,35 +89,40 @@ function filtrarLembrancas() {
           <span>${item.tipo}</span>
         </div>
         <h3>${item.titulo}</h3>
-        <p>${item.descricao}</p>
+        <p>${item.descricao || ""}</p>
       </div>
     `;
   });
 }
 
-// Salvar nova lembrança (Local + Supabase)
+// Salvar nova lembrança no Supabase
 async function salvarLembranca(event) {
   event.preventDefault();
+  const btn = document.getElementById("btn-salvar");
+  btn.innerText = "Salvando...";
+  btn.disabled = true;
 
   const nova = {
-    id: Date.now(),
     titulo: document.getElementById("input-titulo").value,
     data: document.getElementById("input-data").value,
     tipo: document.getElementById("input-tipo").value,
     descricao: document.getElementById("input-descricao").value
   };
 
-  lembrancas.unshift(nova);
-  localStorage.setItem("memora_dados", JSON.stringify(lembrancas));
+  const { error } = await supabaseClient.from("lembrancas").insert([nova]);
 
-  // Se o Supabase estiver configurado, salva na nuvem também
-  if (supabaseClient) {
-    await supabaseClient.from("lembrancas").insert([nova]);
+  if (error) {
+    alert("Erro ao salvar no Supabase: " + error.message);
+  } else {
+    document.getElementById("form-lembranca").reset();
+    await carregarDoSupabase();
+    mudarTela("inicio");
   }
 
-  document.getElementById("form-lembranca").reset();
-  mudarTela("inicio");
+  btn.innerText = "Salvar Lembrança";
+  btn.disabled = false;
 }
 
-// Iniciar mostrando a linha do tempo
+// Iniciar o app
 renderizarLembrancas();
+carregarDoSupabase();
